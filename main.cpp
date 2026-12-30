@@ -2,12 +2,25 @@
 #include <random>
 #include <algorithm> //std::max - takes the higher of the two values
 #include <cmath> //std::exp - used for exponentiation
+//chance that a standard normal value is below d
+double normal_cdf(double d)
+{
+    return 0.5 * std::erfc(-d / std::sqrt(2.0));
+}
+
+double black_scholes_call(double S, double K, double r, double sigma, double T)
+{
+   double d1 = (std::log(S / K) + (r + sigma * sigma / 2.0) * T) / (sigma * std::sqrt(T));
+   double d2 = d1 - sigma*(std::sqrt(T));
+   return S * normal_cdf(d1) - K * std::exp(-r * T) * normal_cdf(d2);
+}
 
 int main()
 {
     const int days = 252;
     const double r = 0.05;
     const double daily_vol = 0.01;
+    const double spot = 100.0;  //today's stock price
     
     std::mt19937 rng(42); // seed for reproducibility
     std::normal_distribution<double> bell( r / days, daily_vol); 
@@ -21,7 +34,7 @@ int main()
     for (int s = 0; s < scenarios; s++)
 {
     //start price at 100, (todays price)
-    double price = 100.0;
+    double price = spot;
     for (int i = 0; i < days; i++)
     {
         //move the price by one random day
@@ -31,9 +44,13 @@ int main()
 total_payoff += std::max(price - strike, 0.0);
 }
 // option price = discount * total payoff / scenarios
-double option_price = exp(-r * T) * total_payoff / scenarios;
+double option_price = std::exp(-r * T) * total_payoff / scenarios;
 // print it
 std::cout << "option price: " << option_price << std::endl;
+double sigma = daily_vol * std::sqrt(days);   // sigma = daily_vol * sqrt(days)
+double exact = black_scholes_call(spot, strike, r, sigma, T);
+std::cout << "Black-Scholes: " << exact << "\n";
+std::cout << "Difference: " << option_price - exact << "\n";
 return 0;
 }
 
