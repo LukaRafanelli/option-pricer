@@ -31,6 +31,8 @@ int main()
 
     double total_payoff = 0.0;
     double total_squared = 0.0;
+    double total_put = 0.0;
+
 
     for (int s = 0; s < scenarios; s++)
 {
@@ -45,9 +47,12 @@ int main()
 double payoff = std::max(price - strike, 0.0);
 total_payoff += payoff;
 total_squared += payoff * payoff;
+double put_payoff = std:: max(strike - price, 0.0);
+total_put += put_payoff;
 }
 // option price = discount * total payoff / scenarios
 double option_price = std::exp(-r * T) * total_payoff / scenarios;
+double put_price = std::exp(-r *T) *total_put / scenarios;
 double mean = total_payoff / scenarios;
 double mean_squared = total_squared / scenarios;
 double std_error = std::exp(-r * T) * std::sqrt((mean_squared - mean * mean) / scenarios);
@@ -58,7 +63,11 @@ double sigma = daily_vol * std::sqrt(days);   // sigma = daily_vol * sqrt(days)
 double exact = black_scholes_call(spot, strike, r, sigma, T);
 std::cout << "Black-Scholes: " << exact << "\n";
 std::cout << "Difference: " << option_price - exact << "\n";
+std::cout << "Put price: " << put_price << "\n";
+double exact_put = exact - spot + strike * std::exp(-r * T);
+std::cout << "Exact put: " << exact_put << "\n";
 return 0;
+
 }
 
 
