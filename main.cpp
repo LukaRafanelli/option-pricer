@@ -30,6 +30,7 @@ int main()
     const double T = 1.0;
 
     double total_payoff = 0.0;
+    double total_squared = 0.0;
 
     for (int s = 0; s < scenarios; s++)
 {
@@ -41,12 +42,18 @@ int main()
         price = price * (1 + bell(rng));
     }
 // add this scenario's payoff to toal_payoff
-total_payoff += std::max(price - strike, 0.0);
+double payoff = std::max(price - strike, 0.0);
+total_payoff += payoff;
+total_squared += payoff * payoff;
 }
 // option price = discount * total payoff / scenarios
 double option_price = std::exp(-r * T) * total_payoff / scenarios;
+double mean = total_payoff / scenarios;
+double mean_squared = total_squared / scenarios;
+double std_error = std::exp(-r * T) * std::sqrt((mean_squared - mean * mean) / scenarios);
 // print it
 std::cout << "option price: " << option_price << std::endl;
+std::cout << "95% margin: +/- " << 1.96 * std_error << "\n";
 double sigma = daily_vol * std::sqrt(days);   // sigma = daily_vol * sqrt(days)
 double exact = black_scholes_call(spot, strike, r, sigma, T);
 std::cout << "Black-Scholes: " << exact << "\n";
