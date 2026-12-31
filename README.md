@@ -1,7 +1,7 @@
 # option-pricer
 A Monte Carlo pricer for European call and put options, written in C++.
 
-It simulates 100,000 possible one-year stock price paths, averages the option's payoff across them, and discounts the result back to today.
+It simulates 1,000,000 possible one-year stock price paths, averages the option's payoff across them, and discounts the result back to today.
 
 ## Build and run
 
