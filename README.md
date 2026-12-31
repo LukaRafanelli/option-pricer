@@ -21,3 +21,4 @@ One-year European options:: spot $100, strike $100, 5% interest, 1% daily volati
 - Results are reproducible: the random number generator uses a fixed seed (42), so repeated runs of the same build give the same price.
 - Assumes constant volatility and interest rate, and no dividends
 - The exact call price comes from the Black-Scholes, and the exact put price comes from the put-call parity.
+- Includes an implied volatility solver that uses bisection, tested by recovering the original volatility from a Black-Scholes price
