@@ -9,10 +9,37 @@ double normal_cdf(double d)
 }
 
 double black_scholes_call(double S, double K, double r, double sigma, double T)
+
 {
    double d1 = (std::log(S / K) + (r + sigma * sigma / 2.0) * T) / (sigma * std::sqrt(T));
    double d2 = d1 - sigma*(std::sqrt(T));
    return S * normal_cdf(d1) - K * std::exp(-r * T) * normal_cdf(d2);
+}
+
+//Volatility that makes Black-Scholes match an option price
+double implied_vol(double market_price, double S, double K, double r, double T)
+{
+    double low = 0.001;
+    double high = 3.0;
+
+    for (int i = 0; i < 60; i++)
+    {
+        double mid = 0.5 * (low + high) ;
+        double guess_price = black_scholes_call(S, K, r, mid, T);
+
+        if (guess_price > market_price)
+        {
+            high = mid;
+
+        }
+        else
+        {
+            low = mid;
+        }    
+        
+    }
+
+    return (low + high) / 2.0;
 }
 
 int main()
@@ -66,7 +93,10 @@ std::cout << "Difference: " << option_price - exact << "\n";
 std::cout << "Put price: " << put_price << "\n";
 double exact_put = exact - spot + strike * std::exp(-r * T);
 std::cout << "Exact put: " << exact_put << "\n";
+double implied = implied_vol(exact, spot, strike, r, T);
+std::cout << "Implied vol: " << implied << "\n";
 return 0;
+
 
 }
 
