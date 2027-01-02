@@ -16,6 +16,14 @@ double black_scholes_call(double S, double K, double r, double sigma, double T)
     return S * normal_cdf(d1) - K * std::exp(-r * T) * normal_cdf(d2);
 }
 
+//How much the call price changes when the stock moves up or down by $1
+double call_delta(double S, double K, double r, double sigma, double T)
+{
+    double d1 =  (std::log(S / K) + (r + sigma * sigma / 2.0) * T ) / (sigma * std::sqrt(T));
+    return normal_cdf(d1);
+
+}
+
 // Volatility that makes Black-Scholes match an option price
 double implied_vol(double market_price, double S, double K, double r, double T)
 {
@@ -98,5 +106,6 @@ int main()
     std::cout << "Exact put: " << exact_put << "\n";
     double implied = implied_vol(exact, spot, strike, r, T);
     std::cout << "Implied vol: " << implied << "\n";
+    std::cout << "Delta: " << call_delta(spot, strike, r, sigma, T) << "\n"; 
     return 0;
 }
